@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Cursed Requiem — Yuji's Story</title>
+  <style>
+    :html, body { margin:0; width:100%; height:100%; overflow:hidden; background:#09080d; font-family:Impact, "Arial Narrow", sans-serif; }
+    * { box-sizing:border-box; }
+    canvas { display:block; width:100%; height:100%; }
+    #hud { position:fixed; inset:0; pointer-events:none; color:white; text-shadow:0 2px 8px #000; }
+    #brand { position:absolute; left:26px; top:20px; font-size:12px; letter-spacing:5px; color:#d94d73; }
+    #brand b { display:block; color:white; font-size:25px; letter-spacing:1px; }
+    #bars { position:absolute; left:28px; bottom:28px; width:min(330px,40vw); }
+    .barLabel { display:flex; justify-content:space-between; font-family:Arial,sans-serif; font-size:10px; font-weight:bold; letter-spacing:2px; margin:4px 0; }
+    .bar { height:12px; background:#191620; border:2px solid #eee; transform:skewX(-12deg); overflow:hidden; box-shadow:0 3px 12px #000; }
+    .bar > i { display:block; height:100%; width:100%; background:linear-gradient(90deg,#c82b4d,#ff6a83); transition:width .15s; }
+    #energyBar i { background:linear-gradient(90deg,#4e3cb5,#c37cff); }
+    #objective { position:absolute; right:28px; top:24px; width:280px; text-align:right; }
+    #objective span { font:10px Arial,sans-serif; letter-spacing:3px; color:#ff9daf; }
+    #objective b { display:block; font:18px Impact,sans-serif; margin-top:5px; }
+    #chapter { position:absolute; left:50%; top:12%; transform:translateX(-50%); text-align:center; opacity:0; transition:.5s; }
+    #chapter.show { opacity:1; }
+    #chapter small { letter-spacing:7px; color:#ff91ab; }
+    #chapter h1 { margin:5px 0 0; font-size:38px; letter-spacing:3px; }
+    #crosshair { position:absolute; left:50%; top:50%; width:16px; height:16px; transform:translate(-50%,-50%); border:2px solid rgba(255,255,255,.7); border-radius:50%; }
+    #crosshair:before,#crosshair:after { content:""; position:absolute; background:white; }
+    #crosshair:before { width:4px;height:1px;left:4px;top:6px; }
+    #crosshair:after { width:1px;height:4px;left:6px;top:4px; }
+    #combo { position:absolute; right:35px; bottom:55px; font-size:50px; color:#ff4d78; text-align:right; transform:skewX(-8deg); }
+    #combo small { display:block; font:11px Arial,sans-serif; letter-spacing:4px; color:white; }
+    #start { position:fixed; inset:0; z-index:5; display:flex; align-items:center; justify-content:center; background:linear-gradient(90deg,rgba(9,8,13,.92),rgba(9,8,13,.35),rgba(9,8,13,.92)); }
+    #start.hidden { display:none; }
+    .panel { text-align:center; width:min(680px,90vw); }
+    .eyebrow { color:#ee5277; letter-spacing:8px; font:12px Arial,sans-serif; }
+    .panel h1 { font-size:clamp(48px,9vw,96px); line-height:.82; margin:18px 0 12px; letter-spacing:-2px; }
+    .panel h1 em { color:#da3d64; font-style:normal; }
+    .panel p { color:#bbb5c2; font:14px Arial,sans-serif; max-width:520px; margin:18px auto 25px; }
+    button { pointer-events:auto; border:0; color:white; background:#d63d61; padding:16px 34px; font:20px Impact,sans-serif; letter-spacing:3px; cursor:pointer; transform:skewX(-8deg); box-shadow:8px 8px 0 #702137; }
+    button:hover { background:#f1547a; transform:skewX(-8deg) translateY(-2px); }
+    #controls { position:absolute; bottom:15px; left:50%; transform:translateX(-50%); font:10px Arial,sans-serif; color:#aaa; letter-spacing:1px; white-space:nowrap; }
+    #touch { display:none; position:fixed; inset:0; pointer-events:none; z-index:4; }
+    .stick { position:absolute; left:24px; bottom:90px; width:120px; height:120px; border:2px solid rgba(255,255,255,.25); border-radius:50%; pointer-events:auto; }
+    .stick i { position:absolute; width:48px;height:48px;border-radius:50%;left:34px;top:34px;background:rgba(255,255,255,.18); }
+    .touchbtn { position:absolute; pointer-events:auto; border:2px solid rgba(255,255,255,.35); border-radius:50%; width:68px;height:68px;background:rgba(210,61,97,.35); color:white;font:16px Impact; }
+    #hitBtn { right:24px;bottom:130px } #dashBtn { right:105px;bottom:55px } #skillBtn { right:24px;bottom:40px }
+    @media (pointer:coarse),(max-width:700px) { #touch { display:block } #controls{display:none} #brand{left:14px;top:12px} #bars{left:14px;bottom:20px;width:220px} #objective{right:14px;top:12px;width:190px} #objective b{font-size:13px} #combo{display:none} }
+  </style>
+</head>
+<body>
+  <div id="start">
+    <div class="panel">
+      <div class="eyebrow">A CURSED JOURNEY</div>
+      <h1>CURSED <em>REQUiem</em></h1>
+      <p>The night is full of curses. Survive the waves, master your cursed energy, and face the king of curses.</p>
+      <button id="play">BEGIN STORY</button>
+    </div>
+  </div>
+  <div id="hud">
+    <div id="brand">JUJUTSU<b>THE STORY OF YUJI</b></div>
+    <div id="objective"><span>CHAPTER 01</span><b id="objText">EXORCISE THE CURSES</b></div>
+    <div id="chapter"><small>CHAPTER ONE</small><h1>THE NIGHT OF CURSES</h1></div>
+    <div id="crosshair"></div>
+    <div id="bars">
+      <div class="barLabel"><span>VITALITY</span><span id="hpText">100</span></div><div class="bar"><i id="hpBar"></i></div>
+      <div class="barLabel"><span>CURSED ENERGY</span><span id="enText">100</span></div><div class="bar" id="energyBar"><i id="enBar"></i></div>
+    </div>
+    <div id="combo"><span id="comboNum">0</span><small>COMBO</small></div>
+    <div id="controls">WASD MOVE · MOUSE AIM · LMB STRIKE · RMB DASH · SPACE CURSED TECHNIQUE · R RESTORE</div>
+  </div>
+  <div id="touch">
+    <div class="stick" id="stick"><i id="knob"></i></div>
+    <button class="touchbtn" id="hitBtn">HIT</button><button class="touchbtn" id="dashBtn">DASH</button><button class="touchbtn" id="skillBtn">VOID</button>
+  </div>
+  <script type="module" src="/src.js"></script>
+</body>
+</html>
